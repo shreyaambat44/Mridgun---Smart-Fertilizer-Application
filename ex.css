@@ -1,0 +1,88 @@
+body {
+  font-family: Arial, sans-serif;
+  background: url('https://png.pngtree.com/thumb_back/fh260/background/20240725/pngtree-the-concept-of-new-farming-or-smart-farming-agricultural-technology-image_15917909.jpg') no-repeat center center;
+  background-size: cover;
+  margin: 0;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+h1 { font-size:28px; color:#166534; margin:5px 0; }
+
+.container { 
+  background:#fff; 
+  max-width:800px; 
+  width:100%; 
+  padding:20px; 
+  border-radius:15px; 
+  box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+.title { font-size:20px; color:#15803d; margin-bottom:10px; }
+
+.grid { 
+  display: grid;
+  grid-template-columns: 1fr;
+  row-gap: 15px;
+}
+@media (min-width: 640px) { 
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+    row-gap: 20px;
+  }
+}
+
+.box { 
+  padding:10px; 
+  border:1px solid #ccc; 
+  border-radius:10px; 
+  width:100%;
+  box-sizing: border-box;
+}
+
+.label { font-size:14px; margin-bottom:4px; display:block; }
+
+.btn { 
+  background:#16a34a; 
+  color:#fff; 
+  padding:12px 20px; 
+  border:none; 
+  border-radius:10px; 
+  cursor:pointer; 
+  font-size:16px;
+}
+.btn:hover { background:#15803d; }
+
+.result { 
+  margin-top:20px; 
+  background:#e6f4ea; 
+  padding:15px; 
+  border-radius:8px; 
+  border:1px solid #c1e0c9;
+}
+
+.cards { 
+  display:grid; 
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); 
+  gap:10px; 
+  margin-top:20px;
+}
+
+.card { border-radius:10px; padding:10px; border:1px solid #ccc; }
+.blue { background:#eff6ff; border-color:#bfdbfe; }
+.orange { background:#fff7ed; border-color:#fed7aa; }
+.purple { background:#faf5ff; border-color:#e9d5ff; }
+.green { background:#f0fdf4; border-color:#bbf7d0; }
+
+.tips { 
+  background:#dcfce7; 
+  border:1px solid #86efac; 
+  padding:10px; 
+  border-radius:10px; 
+  margin-top:15px;
+}
+.tips ul { padding-left:20px; margin:5px 0; }
+.tips li { margin:3px 0; }

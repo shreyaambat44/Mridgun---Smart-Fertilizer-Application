@@ -1,0 +1,153 @@
+body {
+  font-family: "Baloo Bhaijaan 2", sans-serif;
+  line-height: 1.6;
+  color: #333;
+}
+
+.hero {
+  background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0)), 
+              url(./agri2.jpg) no-repeat;
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #ffffff;
+  padding: 100px 20px;
+  text-align: center;
+}
+
+#logo{
+    font-family: "Jaini Purva", system-ui;
+    font-weight: 900;
+    font-style: normal;
+    font-size: 70px;
+    color: rgb(1, 91, 1);
+    padding: 0px 20px;
+}
+
+#navlink{
+    font-size: 20px;
+    font-weight: 600;
+}
+
+#login-button, #translate-marathi{
+    margin-left: 10px;
+    padding-left: 30px;
+    padding-right: 30px;
+    font-size: 20px;
+    color: rgb(1, 91, 1)
+}
+
+#login-button:hover, #translate-marathi:hover{
+    background-color: rgb(1, 91, 1);
+    color: #ffffff;
+}
+
+.hero-text{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-weight: 900;
+}
+
+.hero-text h1 {
+  font-size: 60px;
+  margin-bottom: 10px;
+}
+
+.hero-text p {
+  margin-bottom: 20px;
+   font-size: 20px;
+}
+
+.pred-button {
+  padding: 20px 40px;
+  background-color: rgb(6, 175, 6);
+  color: #ffffff;
+  font-weight: bold;
+  font-size: 20px;
+  border-radius: 30px;
+  border: none;
+  transition: transform 0.25s ease-in;
+  margin-bottom: 170px;
+}
+
+.pred-button:hover {
+  transform: scale(1.11);
+  background-color: rgb(0,128,0);
+}
+
+.section {
+  /* flex-direction: column;
+  justify-content: center;
+  align-items: center; */
+  padding: 5rem;
+  max-width: 1000px;
+  margin: auto;
+  line-height: 40px;
+}
+.section h2 {
+  text-align: center;
+  justify-content: center;
+  color: #1b5e20;
+  font-size: 45px;
+  margin-bottom: 20px;
+}
+
+.section p, .section ul li{
+  padding: 0px;
+  text-align: justify;
+  font-size: 20px;
+}
+
+.bold{
+  color: #1b5e20;
+}
+
+#how {
+  color: #ffffff;
+  background-color: rgb(12, 116, 12);
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 5rem 0;
+  text-align: center;
+}
+
+#why{
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 5rem 0;
+  text-align: center;
+}
+
+#how h2{
+  color: #ffffff;
+}
+
+#how ul , #why ul{
+  list-style-position: inside;
+  display: inline-block;
+  text-align: left;
+  margin: 0 auto;
+}
+
+#how ul li , #why ul li{
+  font-size: 20px;
+  line-height: 40px;
+}
+
+#why ul li::marker {
+  color: green; /* Bullet color only */
+}
+
+footer {
+  background-color: rgb(12, 116, 12);
+  color: white;
+  text-align: center;
+  padding: 20px;
+  font-size: 18px;
+  margin-top: 50px;
+}

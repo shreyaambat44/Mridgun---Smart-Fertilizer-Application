@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mridgun</title>
+  <link rel="stylesheet" href="ex.css">
+</head>
+<body>
+
+  <h1>🌱 Mridgun</h1>
+  <p>Smart Soil NPK Management & Fertilization Planning</p>
+
+  <div class="container">
+    <h2 class="title">Crop Information</h2>
+    <p>Please provide your farm details for personalized NPK analysis and fertilization recommendations</p>
+
+    <div class="grid">
+      <div>
+        <label class="label">📍 Field Location</label>
+        <input type="text" id="locationField" class="box" placeholder="Fetching location..." readonly>
+      </div>
+
+      <div>
+        <label class="label">Crop Type *</label>
+        <select id="cropSelect" class="box">
+          <option>Select your crop</option>
+          <option>Wheat</option>
+          <option>Gram</option>
+          <option>Maize</option>
+          <option>Soyabean</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="label">Soil Type *</label>
+        <select id="soilSelect" class="box">
+          <option>Select soil type</option>
+          <option>Loamy</option>
+          <option>Sandy</option>
+          <option>Clay</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="label" style="color:#1d4ed8;">Nitrogen (N) - kg/ha</label>
+        <input type="number" id="nInput" class="box" placeholder="e.g. 45">
+      </div>
+
+      <div>
+        <label class="label" style="color:#c2410c;">Phosphorus (P) - kg/ha</label>
+        <input type="number" id="pInput" class="box" placeholder="e.g. 38">
+      </div>
+
+      <div>
+        <label class="label" style="color:#6b21a8;">Potassium (K) - kg/ha</label>
+        <input type="number" id="kInput" class="box" placeholder="e.g. 52">
+      </div>
+
+      <div>
+        <label class="label">Soil pH Level</label>
+        <input type="number" id="phInput" class="box" step="0.1" placeholder="7">
+        <small>Ideal range: 6.0 - 7.5 for most crops</small>
+      </div>
+
+      <div>
+        <label class="label">Sowing Date</label>
+        <input type="date" id="sowingDate" class="box">
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top:15px;">
+      <button id="calculateBtn" class="btn">Generate NPK Analysis & Fertilization Plan</button>
+    </div>
+    <hr style="margin: 20px 0; border: 1px solid #ddd;">
+
+    <div style="margin-top:20px; text-align:center;">
+      <h2 style="color:#166534; font-size:22px; margin-bottom:5px;">🌾 Why NPK & pH Matter for Your Crops</h2>
+      <p style="max-width:700px; margin:0 auto; font-size:16px; line-height:1.6;">
+        NPK (Nitrogen, Phosphorus, and Potassium) are the primary nutrients that ensure healthy crop growth and maximum yield. 
+        Along with pH, they determine how well your plants can absorb nutrients from the soil. Maintaining the right balance 
+        of these elements is essential for boosting productivity, preventing deficiencies, and improving soil health over time.
+      </p>
+    </div>
+     <div class="cards">
+      <div class="card blue">
+        <h3>🔵 Nitrogen (N)</h3>
+        <p>Essential for leaf growth, protein synthesis, chlorophyll production.</p>
+        <small>Deficiency signs: Yellow leaves, stunted growth, poor yield.</small>
+      </div>
+      <div class="card orange">
+        <h3>🟠 Phosphorus (P)</h3>
+        <p>Supports root development, flowering, and energy transfer.</p>
+        <small>Deficiency signs: Purple leaves, delayed maturity, poor flowering.</small>
+      </div>
+      <div class="card purple">
+        <h3>🟣 Potassium (K)</h3>
+        <p>Increases disease resistance, improves quality & yield.</p>
+        <small>Deficiency signs: Brown leaf edges, weak stem, poor fruit quality.</small>
+      </div>
+      <div class="card green">
+        <h3>🌱 Soil pH</h3>
+        <p>Critical for nutrient availability and root health.</p>
+        <small>Optimal range: 6.0 - 7.5</small>
+      </div>
+    </div>
+
+    <div class="tips">
+      <h3>💡 Pro Tips for Better Soil Management</h3>
+      <ul>
+        <li>Regular Testing: Check soil NPK every 6 months.</li>
+        <li>Balanced Nutrition: Keep correct NPK ratios.</li>
+        <li>pH Management: Adjust pH using lime/sulfur.</li>
+        <li>Organic Matter: Add compost to improve soil health.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

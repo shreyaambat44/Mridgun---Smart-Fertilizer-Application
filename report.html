@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Mridgun - Smart Fertilizer Report</title>
+<style>
+  body{font-family:Arial,Helvetica,sans-serif;background:#f4f7f6;padding:18px}
+  #report{background:#fff;max-width:880px;margin:0 auto;padding:26px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,0.08)}
+  h1{text-align:center;color:#1f6f3a;margin:0 0 14px}
+  h2{color:#1f6f3a;margin-top:18px;margin-bottom:8px}
+  table{width:100%;border-collapse:collapse;margin-top:10px}
+  th,td{border:1px solid #d0d0d0;padding:10px;text-align:left}
+  th{background:#eaf6ea}
+  .muted{color:#555;font-size:0.95rem}
+  .small{font-size:0.9rem;color:#444}
+  #downloadBtn{margin-top:18px;padding:10px 18px;background:#1f6f3a;color:#fff;border:none;border-radius:6px;cursor:pointer}
+  .badge{display:inline-block;padding:6px 10px;border-radius:999px;font-weight:600;font-size:0.85rem}
+  .good{background:#dff6e6;color:#0b5b2d}
+  .low{background:#fff8e1;color:#a65f00}
+  .def{background:#fdecea;color:#9c2222}
+  .section{margin-bottom:10px}
+  .code{font-family:monospace;background:#f5f5f5;padding:6px;border-radius:4px}
+</style>
+</head>
+<body>
+
+<div id="report">
+  <h1>Mridgun — Smart Fertilizer Recommendation Report</h1>
+
+  <h2>1. Farmer & Field</h2>
+  <p class="small"><b>Farmer:</b> <span id="farmerName">-</span> &nbsp; | &nbsp; <b>Location:</b> <span id="location">-</span></p>
+  <p class="small"><b>Crop:</b> <span id="crop">-</span> &nbsp; | &nbsp; <b>Soil Type:</b> <span id="soilType">-</span></p>
+  <p class="small"><b>Date:</b> <span id="date">-</span> &nbsp; | &nbsp; <b>Report ID:</b> <span id="reportId">-</span></p>
+
+  <h2>2. Soil Test Summary</h2>
+  <table>
+    <thead>
+      <tr><th>Parameter</th><th>Measured</th><th>Ideal (crop)</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Nitrogen (N)</td><td id="N">-</td><td id="idealN">-</td><td id="statusN"></td></tr>
+      <tr><td>Phosphorus (P)</td><td id="P">-</td><td id="idealP">-</td><td id="statusP"></td></tr>
+      <tr><td>Potassium (K)</td><td id="K">-</td><td id="idealK">-</td><td id="statusK"></td></tr>
+      <tr><td>pH</td><td id="pH">-</td><td>6.0 – 7.5</td><td id="statusPH"></td></tr>
+    </tbody>
+  </table>
+
+  <h2>3. Deficiency Analysis</h2>
+  <div class="section small">
+    <p><b>N:</b> <span id="anaN">-</span></p>
+    <p><b>P:</b> <span id="anaP">-</span></p>
+    <p><b>K:</b> <span id="anaK">-</span></p>
+    <p><b>pH note:</b> <span id="anaPH">-</span></p>
+  </div>
+
+  <h2>4. Smart Fertilizer Recommendations (Hybrid)</h2>
+  <p class="muted">Recommendations show multiple fertilizer options (kg/ha). Choose based on availability, cost and safety.</p>
+
+  <table id="fertTable">
+    <thead>
+      <tr><th>Nutrient</th><th>Deficit (kg/ha)</th><th>Recommended fertilizer options & quantities</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Nitrogen (N)</td><td id="defN">-</td><td id="recN">-</td></tr>
+      <tr><td>Phosphorus (P)</td><td id="defP">-</td><td id="recP">-</td></tr>
+      <tr><td>Potassium (K)</td><td id="defK">-</td><td id="recK">-</td></tr>
+    </tbody>
+  </table>
+
+  <h2>5. Suggested Schedule (split)</h2>
+  <div class="small">
+    <p><b>Basal:</b> <span id="schBasal">-</span></p>
+    <p><b>Growth:</b> <span id="schGrowth">-</span></p>
+    <p><b>Top dressing:</b> <span id="schTop">-</span></p>
+  </div>
+
+  <h2>6. Notes / Safety</h2>
+  <ul class="small">
+    <li>Always confirm with local extension services before applying large doses.</li>
+    <li>Adjust final quantities to field area (kg/ha → multiply by hectares).</li>
+    <li>Store reagents and fertilizers safely; wear gloves.</li>
+  </ul>
+
+</div>
+
+<button id="downloadBtn">Download PDF</button>
+
+<!-- html2pdf -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.2/html2pdf.bundle.min.js"></script>
+
+<script>
+/*
+ Hybrid Smart Recommendation logic (Option C)
+ Reads saved object from localStorage key: npkResult
+ Expected structure (from ex.html):
+ {
+   farmer, crop, soil, location,
+   n,p,k,ph,
+   tn,tp,tk,deficitN,deficitP,deficitK,phNote
+ }
+*/
+
+// helper safe getter
+function getSaved() {
+  try {
+    return JSON.parse(localStorage.getItem("npkResult")) || null;
+  } catch(e) { return null; }
+}
+
+const saved = getSaved();
+if (!saved) {
+  alert("No saved NPK data found. Please run the test and reopen report.");
+  // keep placeholders but stop further execution
+}
+
+// utils
+const rnd = v => Math.round(v);
+const ceil = v => Math.ceil(v);
+
+// nutrient % of fertilizers
+const fertPercent = {
+  urea: 0.46,       // Urea 46% N
+  ams: 0.21,        // Ammonium Sulphate 21% N + S
+  can: 0.26,        // CAN 26% N
+  dap_p: 0.18,      // DAP effective P (P2O5 -> rough) use 18% as app
+  ssp_p: 0.16,      // SSP 16% P
+  mop_k: 0.60,      // MOP 60% K
+  sop_k: 0.50       // SOP 50% K
+};
+
+// classify deficiency severity
+function classifyDeficit(defkg) {
+  if (defkg <= 0) return {level:"sufficient", cls:"good"};
+  if (defkg <= 10) return {level:"very low", cls:"good"};
+  if (defkg <= 25) return {level:"low", cls:"low"};
+  if (defkg <= 50) return {level:"medium", cls:"low"};
+  return {level:"high", cls:"def"};
+}
+
+// soil adjustment multipliers (applied to required nutrient)
+function soilMultiplier(soilType) {
+  if (!soilType) return 1;
+  const s = soilType.toLowerCase();
+  if (s.includes("sandy")) return 1.10;     // sandy -> increase by 10%
+  if (s.includes("black") || s.includes("clay")) return 0.90; // black/clay -> reduce by 10%
+  return 1; // loamy -> neutral
+}
+
+// pH rules: avoid some fertilizers or prefer some
+function pHConstraints(ph) {
+  const constraints = { avoid: [], prefer: [] };
+  if (ph < 6.0) {
+    // acidic: avoid ammonium sulphate (adds S can further acidify for sensitive systems)
+    constraints.avoid.push("ams");
+    constraints.prefer.push("ssp"); // SSP adds Ca/S but helpful
+  } else if (ph > 7.5) {
+    // alkaline: avoid CAN & DAP (CAN may raise pH issues), DAP less available
+    constraints.avoid.push("can");
+    constraints.avoid.push("dap");
+    constraints.prefer.push("ssp");
+  } else {
+    constraints.prefer.push("urea");
+    constraints.prefer.push("dap");
+  }
+  return constraints;
+}
+
+// compute fertilizer quantities for options
+function computeNOptions(defN, multiplier, phConst) {
+  const options = [];
+  // apply soil multiplier
+  const adj = Math.max(defN * multiplier, 0);
+
+  // choose fertilizer depending on severity and constraints
+  // severity based choice: very low -> AMS, low -> CAN, medium/high -> UREA
+  const cls = classifyDeficit(defN).level;
+
+  // list candidate fertilizers in order of preference, then filter by avoid list
+  let candidates = [];
+  if (cls === "sufficient" || defN <= 0) candidates = [];
+  else if (cls === "very low") candidates = ["ams","can","urea"];
+  else if (cls === "low") candidates = ["can","ams","urea"];
+  else if (cls === "medium") candidates = ["urea","can","ams"];
+  else candidates = ["urea","ams","can"];
+
+  candidates = candidates.filter(c => !phConst.avoid.includes(c));
+
+  candidates.forEach(c => {
+    if (c === "urea") options.push({name:"Urea (46% N)", kg: ceil(adj / fertPercent.urea)});
+    if (c === "ams") options.push({name:"Ammonium Sulphate (21% N)", kg: ceil(adj / fertPercent.ams)});
+    if (c === "can") options.push({name:"CAN (26% N)", kg: ceil(adj / fertPercent.can)});
+  });
+
+  if (options.length === 0 && defN > 0) {
+    // fallback: show Urea even if avoid rules removed it
+    options.push({name:"Urea (46% N)", kg: ceil(adj / fertPercent.urea)});
+  }
+  return options;
+}
+
+function computePOptions(defP, multiplier, phConst) {
+  const options = [];
+  const adj = Math.max(defP * multiplier, 0);
+  const cls = classifyDeficit(defP).level;
+
+  let candidates = [];
+  if (cls === "sufficient" || defP <= 0) candidates = [];
+  else if (cls === "very low") candidates = ["ssp","dap"];
+  else if (cls === "low") candidates = ["ssp","dap"];
+  else if (cls === "medium") candidates = ["dap","ssp"];
+  else candidates = ["dap","ssp"];
+
+  candidates = candidates.filter(c => !phConst.avoid.includes(c));
+
+  candidates.forEach(c => {
+    if (c === "dap") options.push({name:"DAP (18% P)", kg: ceil(adj / fertPercent.dap_p)});
+    if (c === "ssp") options.push({name:"SSP (16% P)", kg: ceil(adj / fertPercent.ssp_p)});
+  });
+
+  if (options.length === 0 && defP > 0) {
+    options.push({name:"DAP (18% P)", kg: ceil(adj / fertPercent.dap_p)});
+  }
+  return options;
+}
+
+function computeKOptions(defK, multiplier, phConst) {
+  const options = [];
+  const adj = Math.max(defK * multiplier, 0);
+  const cls = classifyDeficit(defK).level;
+
+  let candidates = [];
+  if (cls === "sufficient" || defK <=0) candidates = [];
+  else if (cls === "very low") candidates = ["sop","mop"];
+  else if (cls === "low") candidates = ["sop","mop"];
+  else if (cls === "medium") candidates = ["mop","sop"];
+  else candidates = ["mop","sop"];
+
+  candidates = candidates.filter(c => !phConst.avoid.includes(c));
+
+  candidates.forEach(c => {
+    if (c === "mop") options.push({name:"MOP (60% K)", kg: ceil(adj / fertPercent.mop_k)});
+    if (c === "sop") options.push({name:"SOP (50% K)", kg: ceil(adj / fertPercent.sop_k)});
+  });
+
+  if (options.length === 0 && defK > 0) {
+    options.push({name:"MOP (60% K)", kg: ceil(adj / fertPercent.mop_k)});
+  }
+  return options;
+}
+
+// main render
+(function render() {
+  if (!saved) return;
+
+  // IDs
+  document.getElementById("farmerName").innerText = saved.farmer || "Farmer";
+  document.getElementById("location").innerText = saved.location || "-";
+  document.getElementById("crop").innerText = saved.crop || "-";
+  document.getElementById("soilType").innerText = saved.soil || "-";
+  document.getElementById("N").innerText = saved.n ?? "-";
+  document.getElementById("P").innerText = saved.p ?? "-";
+  document.getElementById("K").innerText = saved.k ?? "-";
+  document.getElementById("pH").innerText = saved.ph ?? "-";
+
+  // report id + date
+  document.getElementById("reportId").innerText = "MRD-" + Math.floor(1000 + Math.random() * 9000);
+  document.getElementById("date").innerText = (new Date()).toLocaleDateString('en-IN');
+
+  // ideal range table values (using same target source as ex.html)
+  const idealRange = {
+    Wheat:{N:"120 kg/ha",P:"60 kg/ha",K:"40 kg/ha"},
+    Maize:{N:"100 kg/ha",P:"70 kg/ha",K:"50 kg/ha"},
+    Gram:{N:"40 kg/ha",P:"30 kg/ha",K:"20 kg/ha"},
+    Soyabean:{N:"50 kg/ha",P:"40 kg/ha",K:"30 kg/ha"}
+  };
+  const crop = saved.crop;
+  const ideal = idealRange[crop] || {N:"- ",P:"- ",K:"- "};
+  document.getElementById("idealN").innerText = ideal.N;
+  document.getElementById("idealP").innerText = ideal.P;
+  document.getElementById("idealK").innerText = ideal.K;
+
+  // deficits (if ex.html used tn,tp,tk and deficit fields)
+  const defN = (saved.deficitN !== undefined) ? saved.deficitN : Math.max((saved.tn||0) - (saved.n||0), 0);
+  const defP = (saved.deficitP !== undefined) ? saved.deficitP : Math.max((saved.tp||0) - (saved.p||0), 0);
+  const defK = (saved.deficitK !== undefined) ? saved.deficitK : Math.max((saved.tk||0) - (saved.k||0), 0);
+
+  document.getElementById("defN").innerText = defN;
+  document.getElementById("defP").innerText = defP;
+  document.getElementById("defK").innerText = defK;
+
+  // status badges
+  const nCls = classifyDeficit(defN);
+  const pCls = classifyDeficit(defP);
+  const kCls = classifyDeficit(defK);
+
+  document.getElementById("statusN").innerHTML = `<span class="badge ${nCls.cls}">${nCls.level}</span>`;
+  document.getElementById("statusP").innerHTML = `<span class="badge ${pCls.cls}">${pCls.level}</span>`;
+  document.getElementById("statusK").innerHTML = `<span class="badge ${kCls.cls}">${kCls.level}</span>`;
+  const phStatus = saved.ph < 6 ? "Acidic" : (saved.ph > 7.5 ? "Alkaline" : "Neutral");
+  document.getElementById("statusPH").innerHTML = `<span class="badge ${phStatus==="Neutral"?"good":"low"}">${phStatus}</span>`;
+
+  // analysis text
+  document.getElementById("anaN").innerText = defN > 0 ? `Deficit of ${defN} kg/ha (${nCls.level}).` : "Sufficient";
+  document.getElementById("anaP").innerText = defP > 0 ? `Deficit of ${defP} kg/ha (${pCls.level}).` : "Sufficient";
+  document.getElementById("anaK").innerText = defK > 0 ? `Deficit of ${defK} kg/ha (${kCls.level}).` : "Sufficient";
+  document.getElementById("anaPH").innerText = saved.phNote || (phStatus==="Neutral"? "pH OK" : phStatus);
+
+  // constraints & multipliers
+  const multiplier = soilMultiplier(saved.soil);
+  const phConst = pHConstraints(saved.ph);
+
+  // compute recommended options
+  const nOptions = computeNOptions(defN, multiplier, phConst);
+  const pOptions = computePOptions(defP, multiplier, phConst);
+  const kOptions = computeKOptions(defK, multiplier, phConst);
+
+  // render recommendation strings
+  function renderOptions(options) {
+    if (!options || options.length===0) return "No fertilizer required.";
+    return options.map(o => `${o.kg} kg — ${o.name}`).join("  OR  ");
+  }
+
+  document.getElementById("recN").innerText = renderOptions(nOptions);
+  document.getElementById("recP").innerText = renderOptions(pOptions);
+  document.getElementById("recK").innerText = renderOptions(kOptions);
+
+  // schedule generation (split depends on severity)
+  function scheduleFor(deficit) {
+    const cls = classifyDeficit(deficit).level;
+    if (cls==="sufficient") return {
+      basal:"No additional fertilizer required",
+      growth:"None",
+      top:"None"
+    };
+    // heavier deficits -> more of basal + two split top dressings
+    if (cls==="very low") return {
+      basal:"Apply full P & K at sowing; apply 30% of required N at sowing",
+      growth:"Apply remaining 70% N as top dressing in one go",
+      top:"—"
+    };
+    if (cls==="low") return {
+      basal:"Apply full P & K at sowing; apply 40% N at sowing",
+      growth:"Apply 30% N at 25 days; 30% N at 45 days",
+      top:"—"
+    };
+    if (cls==="medium") return {
+      basal:"Apply full P & K at sowing; apply 50% N at sowing",
+      growth:"Apply 30% N at 25 days; 20% N at 45 days",
+      top:"—"
+    };
+    return {
+      basal:"Apply full P & K at sowing; apply 60% N at sowing",
+      growth:"Apply 25% N at 25 days; 15% N at 45 days",
+      top:"Consider split applications based on crop stage"
+    };
+  }
+
+  // choose an overall schedule based on the worst deficiency
+  const worst = Math.max(defN, defP, defK);
+  const sch = scheduleFor(worst);
+  document.getElementById("schBasal").innerText = sch.basal;
+  document.getElementById("schGrowth").innerText = sch.growth;
+  document.getElementById("schTop").innerText = sch.top;
+
+})(); // end render
+
+// PDF download
+document.getElementById("downloadBtn").addEventListener("click", () => {
+  const element = document.getElementById("report");
+  html2pdf().from(element).set({
+    margin: 0.5,
+    filename: `${(saved && saved.farmer)? saved.farmer.replace(/\s+/g,'_') : 'Mridgun'}_report.pdf`,
+    html2canvas:{scale:2},
+    jsPDF:{unit:'in',format:'a4',orientation:'portrait'}
+  }).save();
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login | Signup - Mridgun</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400..800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./login.css" />
+  <script src="login.js"></script>
+  <script type="module" src="firebaseauth.js"></script>
+  <script type="text/javascript">
+  function googleTranslateElementInit() {
+    new google.translate.TranslateElement({
+      pageLanguage: 'en',
+      includedLanguages: 'mr',
+      layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+    }, 'google_translate_element');
+  }
+</script>
+<script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</head>
+<body>
+  
+  <div class="auth-container">
+    <div id="google_translate_element" style="text-align: center; padding-bottom: 20px;">  </div>
+    <div class="auth-card">
+      <div class="tabs">
+        <button type="button" id="login-tab" class="active">Login</button>
+        <button type="button" id="signup-tab">Signup</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="login-form" class="auth-form active" onsubmit="return validateLogin(event)">
+
+        <div id="loginmssg" class="mssgdiv" style="display: none;"></div>
+        <h2>Welcome Back</h2>
+        <label for="login-email">Email:</label>
+        <input type="email" placeholder="Email" id="login-email" required />
+        <label for="login-password">Password:</label>
+        <input type="password" placeholder="Password" id="login-password" minlength="6" required />
+        <button type="submit"  id="loginFB" class="btn">Login</button>
+      </form>
+
+      <!-- SIGNUP FORM -->
+      <form id="signup-form" class="auth-form" onsubmit="return validateSignup(event)">
+        <div id="signupmssg" class="mssgdiv" style="display: none;"></div>
+        <h2>Join Mridgun</h2>
+        <label for="signup-name">Name:</label>
+        <input type="text" placeholder="Full Name" id="signup-name" pattern="[A-Za-z\s]{3,}" title="Only letters, min 3 characters" required />
+        <label for="signup-email">Email:</label>
+        <input type="email" placeholder="Email" id="signup-email" required />
+        <label for="signup-password">Password:</label>
+        <input type="password" placeholder="Password" id="signup-password" minlength="6" required />
+        <label for="signup-confirm">Confirm Password:</label>
+        <input type="password" placeholder="Confirm Password" id="signup-confirm" required />
+        <button type="submit" id="signupFB" class="btn">Signup</button>
+      </form>
+    </div>
+  </div>
+
+</body>
+</html>
