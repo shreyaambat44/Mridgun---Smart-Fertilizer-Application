@@ -6,7 +6,7 @@ body {
 
 .hero {
   background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0)), 
-              url(./agri2.jpg) no-repeat;
+              url(agri2.jpg) no-repeat;
   background-size: cover;
   background-position: center;
   display: flex;
