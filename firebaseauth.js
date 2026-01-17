@@ -10,12 +10,12 @@ import {getFirestore, setDoc, doc} from "https://www.gstatic.com/firebasejs/11.8
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
-apiKey: "AIzaSyDr1sTg6Uq27pygNqL-cpOLiiiL3nhVifk",
-authDomain: "mridgun-51749.firebaseapp.com",
-projectId: "mridgun-51749",
-storageBucket: "mridgun-51749.firebasestorage.app",
-messagingSenderId: "758755413367",
-appId: "1:758755413367:web:408357cf6d589ec7cda572"
+  apiKey: "AIzaSyDhhgqUrfQen72JL8jUAV41Ft1sn2nIMgc",
+  authDomain: "mridgun-3c579.firebaseapp.com",
+  projectId: "mridgun-3c579",
+  storageBucket: "mridgun-3c579.firebasestorage.app",
+  messagingSenderId: "142648629824",
+  appId: "1:142648629824:web:7f8bd229f946eee9139da5"
 };
 
 // Initialize Firebase
